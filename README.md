@@ -1,4 +1,4 @@
-# NRA yEd-SiteInventory
+# NRA IPAM Graphs
 
 ### Get fresh and attested Site Network Inventory data in graphml format from the NRA Datasets. 
 
