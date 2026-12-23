@@ -1,6 +1,8 @@
 # NRA IPAM Graphs
 
-### Get fresh and attested Site Network Inventory data in graphml format from the NRA Datasets. 
+### Get fresh and attested Site Network yFiles Graphs using the NRA Datasets.
+
+#### yFiles for HTML, Diagramming in the browser: <https://www.yfiles.com/the-yfiles-sdk/web/yfiles-for-html>
 
 ##### Setup and startup
 
