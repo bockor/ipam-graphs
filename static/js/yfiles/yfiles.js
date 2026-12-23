@@ -1,0 +1,18 @@
+/****************************************************************************
+ ** @license
+ ** This file is part of yFiles for HTML 3.0.0.5.
+ **
+ ** yWorks proprietary/confidential. Use is subject to license terms.
+ **
+ ** Copyright (c) 2026 by yWorks GmbH, Vor dem Kreuzberg 28,
+ ** 72070 Tuebingen, Germany. All rights reserved.
+ **
+ ***************************************************************************/
+
+export * from './core.js'
+export * from './lang.js'
+export * from './layout.js'
+export * from './view-layout-bridge.js'
+export * from './view.js'
+import lang from './impl/lang.js'
+export var resources = lang.yfiles.resources

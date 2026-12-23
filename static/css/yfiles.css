@@ -1,0 +1,87 @@
+
+
+      #graphComponent {
+        position: relative;
+        box-sizing: border-box;
+        width: 100%;         /* Always fills 100% of body's current width (1600px, 1800px, etc.) */
+        height: 1200px;
+        border: 3px solid black;
+        padding: 0;
+        margin: 0;
+      }
+  
+  
+     /* Override default yFiles tooltip wrapper if needed */
+      .yfiles-tooltip {
+        background-color: #1e1e1e;
+        color: #d4d4d4;
+        border: 1px solid #3c3c3c;
+        border-radius: 6px;
+        padding: 8px 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      }
+
+    /* Format the <pre> element containing the JSON */
+    .yfiles-json-tooltip {
+      margin: 0;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 12px;
+      line-height: 1.4;
+      max-width: 350px;
+      max-height: 250px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+
+/* ZOOM buttons as a floating overlay on the graphcomponent */
+
+
+/* Floating vertical button stack in the bottom-right corner 
+
+To pin the zoom buttons as a floating overlay inside the corner of #graphComponent,
+wrap #graphComponent and the zoom buttons inside a position: relative container, 
+and position the buttons with position: absolute and a high z-index so they float 
+cleanly above the yFiles canvas.  
+*/
+
+
+/* If you prefer the buttons in the bottom-right corner instead,
+simply change top: 20px; to bottom: 20px; inside .zoom-overlay */
+
+.zoom-overlay {
+  position: absolute;
+  top: 20px;
+  right: 2px; /* Flush almost (2px) against the inside of the right black border */
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zoom-overlay button {
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 1;
+  color: #1e293b;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.zoom-overlay button:hover {
+  background-color: #f1f5f9;
+}
+
+.zoom-overlay button:active {
+  transform: scale(0.95);
+}

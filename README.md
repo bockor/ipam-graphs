@@ -1,0 +1,28 @@
+# NRA yEd-SiteInventory
+
+### Get fresh and attested Site Network Inventory data in graphml format from the NRA Datasets. 
+
+##### Setup and startup
+
+```sh
+ bockor@home python3.13 -m venv .venv
+ bockor@home . .venv/bin/activate
+(.venv) bockor@home pip install -r requirements.txt
+(.venv) bockor@home ipam-graphs % python ipam_graphs.py
+
+ * Serving Flask app 'ipam_graphs'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8888
+ * Running on http://192.168.1.5:8888
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+* Debugger PIN: 704-935-941
+127.0.0.1 - - [23/Dec/2026 18:40:45] "GET /graphz/site/RAINY%20SITE HTTP/1.1" 201 -
+```
+
+### Test Graph with more or less relevant data
+
+![Example Graph](png/testgraph.png)

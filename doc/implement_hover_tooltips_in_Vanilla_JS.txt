@@ -1,0 +1,193 @@
+To implement hover tooltips in Vanilla JS, attach your JSON data to each node's tag property, 
+enable node tooltips on your input mode, and return a styled <pre> element inside the query-item-tool-tip listener.
+------------------------------------------------------------------------------------------------------------------
+
+Complete Vanilla JS Example
+--------------------------
+
+Below is a drop-in setup showing how to store JSON on a node, configure the tooltip, and style it cleanly without any framework dependencies.
+
+import {
+  GraphComponent,
+  GraphEditorInputMode,
+  GraphItemTypes,
+  INode,
+  License,
+  Point
+} from '@yfiles/yfiles'
+
+// Initialize license & GraphComponent
+// License.value = ...
+const graphComponent = new GraphComponent('#graphComponent')
+const inputMode = new GraphEditorInputMode()
+graphComponent.inputMode = inputMode
+
+// 1. Create a node and attach your JSON data to its `tag`
+const sampleJsonData = {
+  id: 'node-104',
+  role: 'Database Primary',
+  region: 'eu-west-1',
+  metrics: {
+    cpu: '38%',
+    memory: '12.4 GB'
+  }
+}
+
+graphComponent.graph.createNode({
+  layout:,
+  tag: sampleJsonData // <-- Store JSON here
+})
+
+// 2. Enable tooltips specifically for nodes
+inputMode.toolTipItems = GraphItemTypes.NODE
+
+// Optional: Make tooltips appear faster (default is ~500ms) and stay visible longer
+inputMode.mouseHoverInputMode.toolTipLocationOffset = new Point(10, 10)
+inputMode.mouseHoverInputMode.duration = '10s'
+
+// 3. Handle the tooltip query event
+inputMode.addEventListener('query-item-tool-tip', (evt) => {
+  if (evt.handled) {
+    return
+  }
+
+  // Check if the hovered item is a node with JSON data in its tag
+  if (evt.item instanceof INode && evt.item.tag) {
+    const pre = document.createElement('pre')
+    pre.className = 'yfiles-json-tooltip'
+    pre.textContent = JSON.stringify(evt.item.tag, null, 2)
+
+    evt.toolTip = pre
+    evt.handled = true
+  }
+})
+Use code with caution.
+
+Recommended CSS Styling
+-----------------------
+
+By default, yFiles renders tooltips inside a basic .yfiles-tooltip container. Adding a few CSS rules ensures long JSON payloads remain readable and don't overflow the viewport.
+css
+/* Override default yFiles tooltip wrapper if needed */
+.yfiles-tooltip {
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  padding: 8px 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+/* Format the <pre> element containing the JSON */
+.yfiles-json-tooltip {
+  margin: 0;
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  max-width: 350px;
+  max-height: 250px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+Use code with caution.
+
+Helpful Vanilla JS Notes
+------------------------
+
+• Using GraphBuilder: If you load your graph from an external JSON array, GraphBuilder automatically assigns each raw node object from your source data to node.tag by default—no extra mapping needed.
+• Security: Using pre.textContent = JSON.stringify(...) (rather than innerHTML) safely escapes characters and prevents XSS if your JSON contains user-generated strings.
+
+---------
+
+
+
+You can load your JSON automatically with GraphBuilder by passing your node and edge arrays into createNodesSource and createEdgesSource.
+By default, GraphBuilder automatically attaches each raw JSON object to node.tag, making it immediately ready for your hover tooltip.
+
+Complete Vanilla JS Setup with GraphBuilder
+-------------------------------------------
+
+Here is a complete example showing how to parse a JSON dataset, generate the graph, run a quick layout, and display the node JSON on hover.
+
+import {
+  GraphBuilder,
+  GraphComponent,
+  GraphEditorInputMode,
+  GraphItemTypes,
+  HierarchicLayout,
+  INode
+} from '@yfiles/yfiles'
+
+const graphComponent = new GraphComponent('#graphComponent')
+const inputMode = new GraphEditorInputMode()
+graphComponent.inputMode = inputMode
+
+// 1. Your raw JSON data
+const graphData = {
+  nodes: [
+    { id: 'srv-1', label: 'API Gateway', status: 'Healthy', uptime: '99.98%' },
+    { id: 'srv-2', label: 'Auth Service', status: 'Healthy', uptime: '99.95%' },
+    { id: 'db-1', label: 'User DB', status: 'High Load', cpu: '87%' }
+  ],
+  edges: [
+    { from: 'srv-1', to: 'srv-2' },
+    { from: 'srv-2', to: 'db-1' }
+  ]
+}
+
+// 2. Configure GraphBuilder
+const builder = new GraphBuilder(graphComponent.graph)
+
+// Map nodes and automatically store each raw JSON object in node.tag
+const nodesSource = builder.createNodesSource({
+  data: graphData.nodes,
+  id: 'id', // Property used to uniquely identify each node
+  labels: ['label'] // Optional: automatically creates a visual node label from 'label'
+})
+
+// Map edges using sourceId and targetId
+builder.createEdgesSource({
+  data: graphData.edges,
+  sourceId: 'from',
+  targetId: 'to'
+})
+
+// 3. Build the graph and arrange the nodes
+builder.buildGraph()
+graphComponent.morphLayout(new HierarchicLayout())
+
+// 4. Enable and display the JSON hover tooltip
+inputMode.toolTipItems = GraphItemTypes.NODE
+
+inputMode.addEventListener('query-item-tool-tip', (evt) => {
+  if (evt.handled) {
+    return
+  }
+
+  if (evt.item instanceof INode && evt.item.tag) {
+    const pre = document.createElement('pre')
+    pre.className = 'yfiles-json-tooltip'
+    // evt.item.tag already contains the exact JSON object from graphData.nodes
+    pre.textContent = JSON.stringify(evt.item.tag, null, 2)
+
+    evt.toolTip = pre
+    evt.handled = true
+  }
+})
+Use code with caution.
+
+How GraphBuilder Maps Your JSON
+--------------------------------
+
+• Automatic tag Assignment: Every INode created by createNodesSource automatically receives its corresponding item from graphData.nodes inside node.tag. You do not need to write any custom tag-binding code.
+• Custom tag Transformation: If you only want specific fields in the tooltip instead of the entire raw object, pass a tag callback to createNodesSource:javascript
+builder.createNodesSource({
+  data: graphData.nodes,
+  id: 'id',
+  // Only store status and metrics in node.tag
+  tag: (dataItem) => ({ status: dataItem.status, cpu: dataItem.cpu })
+})
+Use code with caution.
+• Updating Data Dynamically: If your JSON changes later (e.g., from a polling API), update nodesSource.data = updatedNodes and call builder.updateGraph() to refresh the nodes and their tooltip tags without rebuilding the whole canvas.
+If you want to customize how the graph looks or behaves next, I can show you how to style nodes dynamically based on JSON properties (e.g., turning 'High Load' nodes red) or add syntax highlighting to the tooltip JSON. Would either of those help?

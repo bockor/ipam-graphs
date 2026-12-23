@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=11">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+	  <link rel="stylesheet" type="text/css" href="/static/css/graphs_sites.css">
+  	<link rel="stylesheet" type="text/css" href="/static/css/yfiles.css">
+    <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico"/>
+	<title>
+		NRA IPAM Graphs
+	</title>
+</head>
+<body>
+<div class="content">
+  <p>
+  <h1>🧮  NRA IPAM Graphs  🧮</h1>
+  <p>
+  <pre>N A M I N G  &  R E G I S T R A T I O N    A U T H O R I T Y</pre>
+  <p>
+  <h2>Visualise & Audit NRA's attested IPAM Datasets</h2>
+</div>
+
+  <!-- Centered Toolbar Card -->
+<div class="controls-container">
+  
+  <!-- 1. Site Input + Floating Suggestions on the right -->
+  <div class="control-group">
+    <label for="siteInput" class="group-title">Site</label>
+    <div class="input-wrapper">
+      <input type="text" id="siteInput" value="{{preset_sitename}}" size="30" maxlength="40" />
+      <div id="suggestions"></div>
+    </div>
+  </div>
+
+  <!-- 5. Action Button -->
+  <div class="control-group button-group">
+    <button id="siteBtn" type="button">Get Site Graph</button>
+  </div>
+
+  <!-- 2. Areas of Interest Checkboxes -->
+  <div class="control-group">
+    <div class="group-title">Areas of Interest</div>
+    <ul class="radio">
+      <li>
+        <input type="checkbox" id="area_public" name="areas_netz" value="PUBLIC" checked />
+        <label for="area_public">PUBLIC</label>
+      </li>
+      <li>
+        <input type="checkbox" id="area_black" name="areas_netz" value="BLACK" checked />
+        <label for="area_black">BLACK</label>
+      </li>
+      <li>
+        <input type="checkbox" id="area_nu" name="areas_netz" value="NU" checked />
+        <label for="area_nu">NU</label>
+      </li>
+      <li>
+        <input type="checkbox" id="area_nr" name="areas_netz" value="NR" checked />
+        <label for="area_nr">NR</label>
+      </li>
+      <li>
+        <input type="checkbox" id="area_ns" name="areas_netz" value="NS" checked />
+        <label for="area_ns">NS</label>
+      </li>
+      <li>
+        <input type="checkbox" id="area_ms" name="areas_netz" value="MS" checked />
+        <label for="area_ms">MS</label>
+      </li>
+      <li>
+        <input type="checkbox" id="areas_faz" name="areas_faz" value="1" checked />
+        <label for="areas_faz">Fixed Addresses</label>
+      </li>
+    </ul>
+  </div>
+
+    <!-- 4. Layout Selector Dropdown -->
+  <div class="control-group">
+    <label for="layoutSelector" class="group-title">Layout</label>
+    <select id="layoutSelector">
+      <option value="hierarchical" selected>Hierarchical</option>
+      <option value="radial">Radial</option>
+      <option value="circular">Circular</option>
+    </select>
+  </div>
+
+ <!-- 6. Node Search -->
+  <div class="control-group">
+    <label for="nodeSearchInput" class="group-title">Find Node / IP</label>
+    <div>
+      <input type="text" id="nodeSearchInput" placeholder="Search IP, CIDR, comment..." size="24" />
+      <span id="searchMatchCount" style="font-size: 0.85em; margin-left: 6px; font-weight: bold;"></span>
+    </div>
+  </div>
+
+   <!-- SVG / PNG Export Controls -->
+  <!-- <div class="control-group button-group">
+    <span class="group-title">Export</span>
+    <div>
+      <button id="exportSvgBtn" type="button" title="Download scalable SVG">SVG</button>
+      <button id="exportPngBtn" type="button" title="Download high-res PNG">PNG</button>
+    </div>
+  </div> -->
+
+
+  <!--7 Graph Canvas with Floating Zoom Overlay -->
+  <div id="graphComponent">
+    <div class="zoom-overlay">
+      <button id="zoomInBtn" type="button" title="Zoom In">+</button>
+      <button id="zoomOutBtn" type="button" title="Zoom Out">&minus;</button>
+      <button id="fitContentBtn" type="button" title="Fit Entire Graph">&#x26F6;</button>
+
+      <button id="exportSvgBtn" type="button" title="Download scalable SVG">SVG</button>
+      <button id="exportPngBtn" type="button" title="Download high-res PNG">PNG</button>
+    </div>
+  </div>
+
+</div>
+
+<script type="module" crossorigin="anonymous">
+
+/* Clicking Get Site Graph forces a fresh server fetch (forceRefresh = true),
+while toggling any checkbox filters instantaneously from siteCache (forceRefresh = false)
+*/
+
+  import {
+    loadGraphFromJson,
+    applyGraphLayout,
+    searchNodes, 
+    resetGraphZoom,
+    zoomIn,
+    zoomOut, 
+    fitContent,
+    exportGraphAsSvg,
+    exportGraphAsPng
+  } from '/static/js/graphs_sites_yfiles.js';
+
+  const suggestionsBox = document.getElementById("suggestions");
+  const siteInput = document.getElementById('siteInput');
+  const fazCheckbox = document.getElementById('areas_faz');
+  const domainCheckboxes = document.querySelectorAll('input[name="areas_netz"]');
+  const siteBtn = document.getElementById('siteBtn');
+  const layoutSelector = document.getElementById('layoutSelector');
+  // SEARCH variables
+  const nodeSearchInput = document.getElementById('nodeSearchInput');
+  const searchMatchCount = document.getElementById('searchMatchCount');
+  // Viewport Zoom Helpers
+  document.getElementById('zoomInBtn').addEventListener('click', () => zoomIn());
+  document.getElementById('zoomOutBtn').addEventListener('click', () => zoomOut());
+  document.getElementById('fitContentBtn').addEventListener('click', () => fitContent());
+  
+  // Keep stopPropagation() on .zoom-overlay
+  const zoomOverlay = document.querySelector('.zoom-overlay');
+  ['pointerdown', 'mousedown', 'wheel', 'dblclick'].forEach((evtName) => {
+    zoomOverlay.addEventListener(evtName, (e) => e.stopPropagation());
+  });
+
+
+  let debounceTimer;
+
+  siteInput.addEventListener("input", function () {
+    const query = this.value.trim();
+
+    // 1. Cancel previous timer on every keystroke
+    clearTimeout(debounceTimer);
+
+    if (query.length < 3) {
+      suggestionsBox.innerHTML = "";
+      return;
+    }
+
+    // 2. Wait 300ms after the last keystroke before calling fetch
+    debounceTimer = setTimeout(() => {
+      fetch(`/autocomplete?q=${encodeURIComponent(query)}`)
+        .then(response => response.json())
+        .then(data => {
+          if (Array.isArray(data)) {
+            suggestionsBox.innerHTML = "";
+            data.forEach(item => {
+              const div = document.createElement("div");
+              div.textContent = item;
+              div.onclick = () => {
+                siteInput.value = item;
+                suggestionsBox.innerHTML = "";
+              };
+              suggestionsBox.appendChild(div);
+            });
+          } else {
+            suggestionsBox.innerHTML = "<div>Error fetching suggestions</div>";
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          suggestionsBox.innerHTML = "<div>Server error</div>";
+        });
+    }, 300);
+  });
+
+  // Registered ONCE outside the input listener (works even when clicking the yFiles canvas)
+  document.addEventListener("pointerdown", (e) => {
+    if (!siteInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
+      suggestionsBox.innerHTML = "";
+    }
+  }, true);
+
+  // Handle Escape and Enter cleanly inside siteInput
+  siteInput.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      suggestionsBox.innerHTML = "";
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      clearTimeout(debounceTimer);
+      suggestionsBox.innerHTML = "";
+      updateGraph(true);
+    }
+  });
+
+  function getCurrentFilters() {
+    const activeDomains = Array.from(domainCheckboxes)
+      .filter((cb) => cb.checked)
+      .map((cb) => cb.value);
+
+    return {
+      includeFaz: fazCheckbox.checked,
+      activeDomains,
+      layoutType: layoutSelector.value
+    };
+  }
+
+  function updateGraph(forceRefresh = false) {
+    const someSite = siteInput.value.trim();
+    if (someSite) {
+      loadGraphFromJson(someSite, getCurrentFilters(), forceRefresh);
+    }
+  }
+
+  // Button click fetches fresh data from the server
+  siteBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    updateGraph(true);
+  });
+
+  // Checkbox changes filter instantaneously from the cached JSON
+  fazCheckbox.addEventListener('change', () => updateGraph(false));
+  domainCheckboxes.forEach((cb) => {
+    cb.addEventListener('change', () => updateGraph(false));
+  });
+
+  // Dropdown change animates to the chosen layout immediately without rebuilding the graph
+  layoutSelector.addEventListener('change', async () => {
+    layoutSelector.disabled = true;
+    try {
+      await applyGraphLayout(layoutSelector.value);
+    } finally {
+      layoutSelector.disabled = false;
+    }
+  });
+
+  // Load initial site on page load if preset_sitename is populated
+  if (siteInput.value.trim()) {
+    updateGraph(true);
+  }
+
+ // Live highlight while typing
+  nodeSearchInput.addEventListener('input', async () => {
+    const query = nodeSearchInput.value;
+    const count = await searchNodes(query, false);
+    searchMatchCount.textContent = query.trim() ? `${count} found` : '';
+  });
+
+  // Enter = Zoom to matches | Escape = clear search & Reset Zoom to Full Graph
+  nodeSearchInput.addEventListener('keydown', async (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      const query = nodeSearchInput.value;
+      const count = await searchNodes(query, true);
+      searchMatchCount.textContent = query.trim() ? `${count} found` : '';
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      nodeSearchInput.value = '';
+      searchMatchCount.textContent = '';
+      await searchNodes('', false);
+      await resetGraphZoom(); // <-- Zooms back out to show the full graph
+    }
+  });
+
+  // Export graph as svg file
+  // The || 'ipam-graph' acts as a fallback: if siteInput is missing or empty, it defaults to 'ipam-graph' !?
+  document.getElementById('exportSvgBtn').addEventListener('click', () => {
+  const siteName = document.getElementById('siteInput')?.value || 'ipam-graph';
+  exportGraphAsSvg(`${siteName}.svg`);
+  });
+    // Export graph as png file
+  document.getElementById('exportPngBtn').addEventListener('click', () => {
+    const siteName = document.getElementById('siteInput')?.value || 'ipam-graph';
+    exportGraphAsPng(`${siteName}.png`, 2);
+  });
+
+  </script>
+  </body>
+</html>
