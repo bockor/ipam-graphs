@@ -12,6 +12,11 @@
 import { GraphBuilder, ShapeNodeStyle } from '../yfiles/yfiles.js'
 import { graphComponent } from './graphSetup.js'
 import { applyGraphLayout } from './graphLayouts.js'
+import {
+  ALL_SECURITY_DOMAINS,
+  getNodeShape,
+  getSecurityDomainColor
+} from './graphConfig.js'
 
 const graph = graphComponent.graph
 
@@ -46,7 +51,9 @@ async function renderFilteredGraph(
     jsonData,
     {
         includeFaz = false,
-        activeDomains = ['NU', 'NR', 'NS', 'MS', 'BLACK', 'PUBLIC'],
+        // Default parameter:
+        activeDomains = ALL_SECURITY_DOMAINS,
+        // activeDomains = ['NU', 'NR', 'NS', 'MS', 'BLACK', 'PUBLIC'],
         layoutType = 'hierarchical'
     } = {}
 ) {
@@ -93,28 +100,8 @@ async function renderFilteredGraph(
         parentId: 'routing_domain',
         style: (dataItem) =>
             new ShapeNodeStyle({
-                shape:
-                    dataItem.type === 'faz'
-                        ? 'hexagon'
-                        : dataItem.type === 'gateway'
-                        ? 'ellipse'
-                        : dataItem.type === 'site'
-                        ? 'pentagon'
-                        : 'round-rectangle',
-                fill:
-                    dataItem.secdom === 'NU'
-                        ? '#25d35f'
-                        : dataItem.secdom === 'NS'
-                        ? '#ea242e'
-                        : dataItem.secdom === 'MS'
-                        ? '#1a7fde'
-                        : dataItem.secdom === 'NR'
-                        ? '#eae324'
-                        : dataItem.secdom === 'PUBLIC'
-                        ? '#e9ad20'
-                        : dataItem.secdom === 'BLACK'
-                        ? '#918b8b'
-                        : '#ed6cc5'  // SITE
+                shape: getNodeShape(dataItem.type),
+                fill: getSecurityDomainColor(dataItem.secdom)
             }),
         tag: (dataItem) => ({
             type: dataItem.type, // <-- Added so RadialLayoutData can identify 'site' center nodes
