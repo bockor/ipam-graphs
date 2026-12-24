@@ -9,7 +9,10 @@
 // FETCH JSON DATA AND BUILD THE GRAPH
 // ---------------------------------------------------------------------
 
-import { GraphBuilder, ShapeNodeStyle } from '../yfiles/yfiles.js'
+import {
+    GraphBuilder,
+    ShapeNodeStyle
+ } from '../yfiles/yfiles.js'
 import { graphComponent } from './graphSetup.js'
 import { applyGraphLayout } from './graphLayouts.js'
 import {
