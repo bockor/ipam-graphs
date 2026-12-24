@@ -6,7 +6,7 @@
 */
 
 // ---------------------------------------------------------------------
-// 4. FETCH JSON DATA AND BUILD THE GRAPH
+// FETCH JSON DATA AND BUILD THE GRAPH
 // ---------------------------------------------------------------------
 
 import { GraphBuilder, ShapeNodeStyle } from '../yfiles/yfiles.js'

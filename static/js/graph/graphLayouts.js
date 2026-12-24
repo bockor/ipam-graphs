@@ -5,7 +5,7 @@
 */
 
 // ---------------------------------------------------------------------
-// 3. LAYOUT HELPER (HIERARCHICAL, RADIAL, CIRCULAR)
+// LAYOUT HELPER (HIERARCHICAL, RADIAL, CIRCULAR)
 // ---------------------------------------------------------------------
 
 import {

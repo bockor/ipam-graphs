@@ -5,7 +5,7 @@
 */
 
 // ---------------------------------------------------------------------
-// 5. EXPORT GRAPH VIEW AS SVG OR PNG FOR DOCUMENTATION
+// EXPORT GRAPH VIEW AS SVG OR PNG FOR DOCUMENTATION
 
 // These two exported functions to graphs_sites_yfiles.js. 
 // They use SvgExport to render the entire graph (graphComponent.contentBounds) cleanly 

@@ -5,7 +5,7 @@
 */
 
 // ---------------------------------------------------------------------
-// 3B. HIGHLIGHT NEIGHBORHOOD ON SEARCH & CLICK
+// HIGHLIGHT NEIGHBORHOOD ON SEARCH & CLICK
 // ---------------------------------------------------------------------
 /**
  * Highlights the given primary nodes, all edges directly connected to them,

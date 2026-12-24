@@ -5,7 +5,7 @@
 */
 
 // ---------------------------------------------------------------------
-// 3D. VIEWPORT ZOOM CONTROLS (ZOOM IN, ZOOM OUT, FIT CONTENT)
+// 1. VIEWPORT ZOOM CONTROLS (ZOOM IN, ZOOM OUT, FIT CONTENT)
 // ---------------------------------------------------------------------
 
 import { graphComponent } from './graphSetup.js'
@@ -35,7 +35,7 @@ export async function fitContent() {
 }
 
 // ---------------------------------------------------------------------
-// 3C. NODE SEARCH Reset Zoom to Full Graph on Escape
+// 2. NODE SEARCH Reset Zoom to Full Graph on Escape
 // ---------------------------------------------------------------------
 export async function resetGraphZoom() {
     if (graph.nodes.size > 0) {
