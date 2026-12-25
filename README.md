@@ -27,4 +27,4 @@ Press CTRL+C to quit
 
 ### Test Graph with more or less relevant data
 
-![Example Graph](png/testgraph.png)
+![Example Graph](png/demo.png)
