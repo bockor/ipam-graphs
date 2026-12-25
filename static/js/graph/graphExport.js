@@ -32,9 +32,12 @@ const graph = graphComponent.graph
  */
 function triggerDownload(blob, filename) {
     const url = URL.createObjectURL(blob);
+    // Create the <a> element in memory
     const link = document.createElement('a');
+    // Set its destination URL and visible text
     link.href = url;
     link.download = filename;
+    // Add it to an existing element on the page so the user can see it
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
