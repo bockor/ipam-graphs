@@ -25,6 +25,8 @@ import {
     GraphEditorInputMode,   // required for JSON tooltip
     INode,                  // required for JSON tooltip
     GraphItemTypes,         // required for JSON tooltip
+    Point,                  // required for JSON tooltip
+    TimeSpan,               // required for JSON tooltip
     GroupNodeLabelModel,    // required for groupnode
     LabelStyle,             // required for groupnode
     GroupNodeStyle,         // required for groupnode
@@ -86,6 +88,11 @@ graph.groupNodeDefaults.labels.style = new LabelStyle({
 // Adding a few CSS rules ensures long JSON payloads remain readable and don't overflow the viewport.
 
     inputMode.toolTipItems = GraphItemTypes.NODE
+
+    // Use toolTipInputMode (renamed from mouseHoverInputMode in yFiles 3.0)
+    inputMode.toolTipInputMode.toolTipLocationOffset = new Point(10, 10)
+    inputMode.toolTipInputMode.delay = TimeSpan.fromMilliseconds(300)
+    inputMode.toolTipInputMode.duration = TimeSpan.fromSeconds(10)
 
 inputMode.addEventListener('query-item-tool-tip', (evt) => {
     if (evt.handled) {
