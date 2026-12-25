@@ -83,31 +83,52 @@ graph.groupNodeDefaults.labels.style = new LabelStyle({
 // 2. ENABLE AND DISPLAY THE JSON HOVER TOOLTIP
 // ---------------------------------------------------------------------
 // See static/css/yfiles.css
-// Recommended CSS Styling :
-// By default, yFiles renders tooltips inside a basic .yfiles-tooltip container. 
-// Adding a few CSS rules ensures long JSON payloads remain readable and don't overflow the viewport.
+// JSON data is displayed in a Styled key-value HTML table
 
-    inputMode.toolTipItems = GraphItemTypes.NODE
 
-    // Use toolTipInputMode (renamed from mouseHoverInputMode in yFiles 3.0)
-    inputMode.toolTipInputMode.toolTipLocationOffset = new Point(10, 10)
-    inputMode.toolTipInputMode.delay = TimeSpan.fromMilliseconds(300)
-    inputMode.toolTipInputMode.duration = TimeSpan.fromSeconds(10)
+// Enable tooltips for nodes and configure timing via toolTipInputMode
+inputMode.toolTipItems = GraphItemTypes.NODE
+inputMode.toolTipInputMode.toolTipLocationOffset = new Point(10, 10)
+inputMode.toolTipInputMode.delay = TimeSpan.fromMilliseconds(300)
+inputMode.toolTipInputMode.duration = TimeSpan.fromSeconds(10)
 
 inputMode.addEventListener('query-item-tool-tip', (evt) => {
-    if (evt.handled) {
-        return;
-    }
+  if (evt.handled || !(evt.item instanceof INode) || typeof evt.item.tag !== 'object' || evt.item.tag === null) {
+    return
+  }
 
-    if (evt.item instanceof INode && evt.item.tag) {
-        const pre = document.createElement('pre');
-        pre.className = 'yfiles-json-tooltip';
-        pre.textContent = JSON.stringify(evt.item.tag, null, 2);
+  evt.toolTip = createJsonTable(evt.item.tag)
+  evt.handled = true
+})
 
-        evt.toolTip = pre;
-        evt.handled = true;
-    }
-});
+function createJsonTable(data) {
+  const table = document.createElement('table')
+  table.className = 'json-tooltip-table'
+
+  const tbody = document.createElement('tbody')
+
+  for (const [key, value] of Object.entries(data)) {
+    const row = document.createElement('tr')
+
+    const keyCell = document.createElement('th')
+    keyCell.textContent = key
+
+    const valCell = document.createElement('td')
+    // Format nested objects/arrays cleanly; display primitives directly
+    valCell.textContent =
+      typeof value === 'object' && value !== null
+        ? JSON.stringify(value)
+        : String(value)
+
+    row.appendChild(keyCell)
+    row.appendChild(valCell)
+    tbody.appendChild(row)
+  }
+
+  table.appendChild(tbody)
+  return table
+}
+
 
 
 // ---------------------------------------------------------------------

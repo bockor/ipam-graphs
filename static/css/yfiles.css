@@ -1,39 +1,61 @@
 
 
-      #graphComponent {
-        position: relative;
-        box-sizing: border-box;
-        width: 100%;         /* Always fills 100% of body's current width (1600px, 1800px, etc.) */
-        height: 1200px;
-        border: 3px solid black;
-        padding: 0;
-        margin: 0;
-      }
-  
-  
-     /* Override default yFiles tooltip wrapper if needed */
-      .yfiles-tooltip {
-        background-color: #1e1e1e;
-        color: #d4d4d4;
-        border: 1px solid #3c3c3c;
-        border-radius: 6px;
-        padding: 8px 12px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      }
+  #graphComponent {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;         /* Always fills 100% of body's current width (1600px, 1800px, etc.) */
+    height: 1200px;
+    border: 3px solid black;
+    padding: 0;
+    margin: 0;
+  }
 
-    /* Format the <pre> element containing the JSON */
-    .yfiles-json-tooltip {
-      margin: 0;
-      font-family: 'Fira Code', 'Consolas', monospace;
-      font-size: 20px;
-      line-height: 1.4;
-      max-width: 350px;
-      max-height: 250px;
-      overflow: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
+/* Remove the white outer frame on yFiles 3.0 tooltip/popover containers */
+.yfiles-tooltip,
+.yfiles-popover,
+.yfiles-tooltip:has(.json-tooltip-table),
+.yfiles-popover:has(.json-tooltip-table) {
+  background-color: #0f172a !important;
+  border: 1px solid #334155 !important;
+  border-radius: 6px !important;
+  padding: 0 !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5) !important;
+  overflow: hidden;
+}
 
+.json-tooltip-table {
+  border-collapse: collapse;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  max-width: 400px;
+  background-color: #0f172a;
+}
+
+.json-tooltip-table th,
+.json-tooltip-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #3b371e;
+  text-align: left;
+  vertical-align: top;
+}
+
+.json-tooltip-table th {
+  font-weight: 600;
+  color: #94a3b8; /* Muted slate for keys */
+  background-color: #1e293b;
+  white-space: nowrap;
+}
+
+.json-tooltip-table td {
+  color: #f1f5f9; /* Crisp off-white for values */
+  word-break: break-word;
+}
+
+/* No border-bottom for the last row in the table */
+.json-tooltip-table tr:last-child th,
+.json-tooltip-table tr:last-child td {
+  border-bottom: none;
+}
 
 /* ZOOM buttons as a floating overlay on the graphcomponent */
 
