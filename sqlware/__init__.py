@@ -32,45 +32,60 @@ def query_asknra_search_sites(some_pattern):
     return data_suggestions
 
 
+import sqlite3
+
 def query_ib9_network_nodes_from_site(site):
     connie = get_db_connection(db_ib9)
     c = connie.cursor()
+
+    # 1. Attach asknra database in a separate execute() call
+    try:
+        c.execute("ATTACH DATABASE ? AS a;", (db_asknra,))
+    except sqlite3.OperationalError as e:
+        if "already in use" not in str(e):
+            raise
+
+    # 2. Run the SELECT query (using table alias 'l' instead of 'a.locid.Description')
     c.execute("""
         SELECT
-          network AS id,
-          'network' AS type,
-          secdom,
-          routing_domain,
-          comment
+            network AS id,
+            'network' AS type,
+            secdom,
+            routing_domain,
+            comment
         FROM
-          ib9_net
+            ib9_net
         WHERE
-          site = ?
-              AND
-                is_container = 0
+            site = ?
+            AND is_container = 0
+
         UNION
+
         SELECT DISTINCT
-                CASE
-            WHEN Gateway is NULL THEN 'NO_Gateway_found'
-            ELSE Gateway
-          END AS id,
-          'gateway' AS type,
-                CASE
-            WHEN Gateway is NULL THEN ''
-                  ELSE secdom
-          END AS secdom,
-          '' AS routing_domain,
-          '' AS comment 
+            CASE
+                WHEN Gateway IS NULL THEN 'NO_Gateway_found'
+                ELSE Gateway
+            END AS id,
+            'gateway' AS type,
+            CASE
+                WHEN Gateway IS NULL THEN ''
+                ELSE secdom
+            END AS secdom,
+            '' AS routing_domain,
+            l.Description AS comment 
         FROM
-          ib9_net
+            ib9_net
+        LEFT JOIN a.locid AS l
+            ON ib9_net.Gateway = l.Locid
         WHERE
-          site = ?
-          AND
-          is_container = 0
-        """, (site, site,))
+            site = ?
+            AND is_container = 0
+    """, (site, site))
+
     data_nodes = c.fetchall()
     connie.close()
     return data_nodes
+
 
 def query_ib9_groupnodes_from_site(site):
     connie = get_db_connection(db_ib9)
