@@ -32,8 +32,6 @@ def query_asknra_search_sites(some_pattern):
     return data_suggestions
 
 
-import sqlite3
-
 def query_ib9_network_nodes_from_site(site):
     connie = get_db_connection(db_ib9)
     c = connie.cursor()
