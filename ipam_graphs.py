@@ -102,7 +102,7 @@ def get_site_info(somesite):
     return Response(json.dumps(payload), status=201, mimetype='application/json')
 
 
-@app.route('/testjson', methods=['GET'])
+""" @app.route('/testjson', methods=['GET'])
 def get_json():
     SITE = 'SUNNY SITE'
     RETRIEVE_FAZ = True
@@ -140,7 +140,7 @@ def get_json():
     edges = [dict(node) for node in network_edges]
 
     payload = {'nodes': nodes, 'groupnodes': groupnodes, 'edges': edges}
-    return Response(json.dumps(payload), status=201, mimetype='application/json')
+    return Response(json.dumps(payload), status=201, mimetype='application/json') """
 
 
 @app.route('/graphs/sites', methods=['GET'])
