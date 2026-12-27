@@ -1,12 +1,12 @@
 '''
 ABOUT:  Get fresh and attested Site Network Inventory data in graphml format 
                 from the NRA Data Repository. 
-AUTHOR: bruno@nra
-DATE:   22 DEC 2026
-VERSION: 0.1
+AUTHOR: bockor@nra
+DATE:   27 DEC 2026
+VERSION: 0.2
 '''
 
-from flask import Flask, request, Response, render_template, send_from_directory, jsonify
+from flask import Flask, request, Response, render_template, send_from_directory
 from configparser import ConfigParser
 from sqlware import *
 import json
@@ -100,47 +100,6 @@ def get_site_info(somesite):
 
     payload = {'nodes': nodes, 'groupnodes': groupnodes, 'edges': edges}
     return Response(json.dumps(payload), status=201, mimetype='application/json')
-
-
-""" @app.route('/testjson', methods=['GET'])
-def get_json():
-    SITE = 'SUNNY SITE'
-    RETRIEVE_FAZ = True
-    RETRIEVE_INFRA = True
-    GROUP_BY_ROUTING_DOMAIN = True
-
-    network_nodes = query_ib9_network_nodes_from_site(SITE)
-    if RETRIEVE_FAZ:
-        faz_nodes = query_ib9_faz_nodes_from_site(SITE)
-        network_nodes.extend(faz_nodes)
-
-    if RETRIEVE_INFRA:
-        infra_nodes = query_ib9_infra_nodes_from_site(SITE)
-        network_nodes.extend(infra_nodes)
-
-    nodes = [dict(node) for node in network_nodes]
-
-    if GROUP_BY_ROUTING_DOMAIN:
-        rd_groupnodes = query_ib9_groupnodes_from_site(SITE)
-        if RETRIEVE_INFRA:
-            rd_groupnodes.append({"id": "infra"})
-        groupnodes = [dict(groupnode) for groupnode in rd_groupnodes]
-    else:
-        groupnodes = {}
-
-    network_edges = query_ib9_network_edges_from_site(SITE)
-    if RETRIEVE_FAZ:
-        faz_edges = query_ib9_faz_edges_from_site(SITE)
-        network_edges.extend(faz_edges)
-
-    if RETRIEVE_INFRA:
-        infra_edges = query_ib9_infra_edges_from_site(SITE)
-        network_edges.extend(infra_edges)
-
-    edges = [dict(node) for node in network_edges]
-
-    payload = {'nodes': nodes, 'groupnodes': groupnodes, 'edges': edges}
-    return Response(json.dumps(payload), status=201, mimetype='application/json') """
 
 
 @app.route('/graphs/sites', methods=['GET'])
