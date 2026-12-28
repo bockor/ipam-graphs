@@ -96,6 +96,16 @@ async function renderFilteredGraph(
         labels: 'id'
     });
 
+    /* Only include properties when they have non-empty values:
+
+    • If dataItem.comment is truthy (not null, undefined, or ""),
+    ...(dataItem.comment && { comment: dataItem.comment }) spreads 
+    { comment: '...' } into the returned tag object.
+    • If it is empty ("", null, undefined), 
+    && short-circuits to a falsy value, and spreading a falsy value inside { ... }
+    simply does nothing—leaving the key completely out of the object.
+    */
+
     graphBuilder.createNodesSource({
         data: visibleNodes,
         id: 'id',
@@ -107,10 +117,10 @@ async function renderFilteredGraph(
                 fill: getSecurityDomainColor(dataItem.secdom)
             }),
         tag: (dataItem) => ({
-            type: dataItem.type, // <-- Added so RadialLayoutData can identify 'site' center nodes
-            comment: dataItem.comment,
-            name: dataItem.name,
-            routing_domain: dataItem.routing_domain
+            ...(dataItem.type && { type: dataItem.type }),
+            ...(dataItem.comment && { comment: dataItem.comment }),
+            ...(dataItem.name && { name: dataItem.name }),
+            ...(dataItem.routing_domain && { routing_domain: dataItem.routing_domain })
         })
     });
 
