@@ -6,12 +6,14 @@
 
 ##### Setup and startup
 
-Configure path to the databases
+##### Configure path to the databases in config.ini
 
 ```sh
 ib9 = /path/to/ipam-graphs/ib9_development.db
 asknra = /path/to/ipam-graphs/asknra_development.db
 ```
+
+###### Create Virtual Environment and Launch
 
 ```sh
  bockor@home python3.13 -m venv .venv
