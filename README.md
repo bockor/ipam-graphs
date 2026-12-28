@@ -6,6 +6,13 @@
 
 ##### Setup and startup
 
+Configure path to the databases
+
+```sh
+ib9 = /path/to/ipam-graphs/ib9_development.db
+asknra = /path/to/ipam-graphs/asknra_development.db
+```
+
 ```sh
  bockor@home python3.13 -m venv .venv
  bockor@home . .venv/bin/activate
