@@ -22,7 +22,8 @@ import {
     ShapeNodeStyle,
     PolylineEdgeStyle,
     Size,
-    GraphEditorInputMode,   // required for JSON tooltip
+    GraphViewerInputMode,   // [+]
+    GraphEditorInputMode,   // [-] required for JSON tooltip
     INode,                  // required for JSON tooltip
     GraphItemTypes,         // required for JSON tooltip
     Point,                  // required for JSON tooltip
@@ -39,8 +40,20 @@ import {
 export const graphComponent = new GraphComponent('#graphComponent');
 const graph = graphComponent.graph;
 
-// User interaction is enabled by setting an input mode to the GraphComponent
-export const inputMode = new GraphEditorInputMode();
+// [-] User interaction is enabled by setting an input mode to the GraphComponent
+// export const inputMode = new GraphEditorInputMode();
+// graphComponent.inputMode = inputMode;
+
+/* [+] Make the entire graph read-only (Viewer mode)
+
+Since we are generating this graph dynamically with GraphBuilder, 
+users shouldn't edit, delete, or move anything at all, switch to GraphViewerInputMode instead
+
+This disables all editing gestures (node/edge creation, dragging, resizing, deleting)
+while keeping selection, zooming, panning, and click/hover events active.
+*/
+
+export const inputMode = new GraphViewerInputMode();
 graphComponent.inputMode = inputMode;
 
 // Optional: Default size for all new nodes
