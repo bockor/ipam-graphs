@@ -117,7 +117,7 @@ async function renderFilteredGraph(
                 fill: getSecurityDomainColor(dataItem.secdom)
             }),
         tag: (dataItem) => ({
-            ...(dataItem.type && { type: dataItem.type }),
+            //...(dataItem.type && { type: dataItem.type }),  // No additional value
             ...(dataItem.comment && { comment: dataItem.comment }),
             ...(dataItem.name && { name: dataItem.name }),
             ...(dataItem.routing_domain && { routing_domain: dataItem.routing_domain })
@@ -134,5 +134,5 @@ async function renderFilteredGraph(
 
     // 5. Re-apply selected layout
     await applyGraphLayout(layoutType);
-    console.log(visibleNodeIds)
+    // console.log(visibleNodeIds)
 }
