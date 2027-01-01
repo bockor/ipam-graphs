@@ -112,7 +112,7 @@ export async function searchNodes(searchText, zoomToMatches = false) {
         for (const node of matchedNodes) {
             bounds = Rect.add(bounds, node.layout.toRect());
         }
-        await graphComponent.zoomToAnimated(bounds.getEnlarged(80));
+        await graphComponent.zoomToAnimated(bounds.getEnlarged(200));
     }
 
     return matchedNodes.length;
